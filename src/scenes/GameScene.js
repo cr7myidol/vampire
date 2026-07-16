@@ -193,9 +193,10 @@ export default class GameScene extends Phaser.Scene {
 
     if (h !== 0 || v !== 0) {
       p.play(this.charKey + '_run', true);
-      // 시트 기본 방향이 왼쪽 → 오른쪽 볼 때 flip
-      if (h > 0) { p.setFlipX(true); this.lookingLeft = false; }
-      else if (h < 0) { p.setFlipX(false); this.lookingLeft = true; }
+      // 시트 기본 방향과 반대를 볼 때만 flip
+      const facesLeft = CHARACTERS[this.charKey].facesLeft;
+      if (h > 0) { p.setFlipX(facesLeft); this.lookingLeft = false; }
+      else if (h < 0) { p.setFlipX(!facesLeft); this.lookingLeft = true; }
     } else {
       p.play(this.charKey + '_idle', true);
     }

@@ -53,17 +53,17 @@ export default class StartScene extends Phaser.Scene {
       this.anims.create({ key: 'sel_bandit', frames: ['b0', 'b1', 'b1', 'b2', 'b3', 'b3'].map(f => ({ key: 'lightbandit', frame: f })), frameRate: 4, repeat: -1 });
     }
 
-    this.makeCard(W / 2 - 180, 460, 'knight', 'KNIGHT', 'HP 800 / SPD 25\nWeapon: Whip', 'sel_knight', 3);
-    this.makeCard(W / 2 + 180, 460, 'bandit', 'BANDIT', 'HP 500 / SPD 30\nWeapon: Axe', 'sel_bandit', 3.4);
+    this.makeCard(W / 2 - 180, 460, 'knight', 'KNIGHT', 'HP 800 / SPD 25\nWeapon: Whip', 'sel_knight', 3, false);
+    this.makeCard(W / 2 + 180, 460, 'bandit', 'BANDIT', 'HP 500 / SPD 30\nWeapon: Axe', 'sel_bandit', 3.4, true);
 
     this.add.text(W / 2, H - 60, 'Move: WASD / Arrow keys    Pause: ESC', {
       fontFamily: 'monospace', fontSize: '18px', color: '#ccccdd',
     }).setOrigin(0.5);
   }
 
-  makeCard(x, y, key, title, sub, animKey, scale) {
+  makeCard(x, y, key, title, sub, animKey, scale, flip) {
     const box = this.add.rectangle(x, y, 280, 300, 0x1b1b2f, 0.92).setStrokeStyle(3, 0x8888aa).setInteractive({ useHandCursor: true });
-    const spr = this.add.sprite(x, y - 40, 'heroknight').setScale(scale).setFlipX(true); // 시트 기본 왼쪽 → 오른쪽 보게
+    const spr = this.add.sprite(x, y - 40, 'heroknight').setScale(scale).setFlipX(flip); // 오른쪽 보게
     spr.play(animKey);
     this.add.text(x, y + 70, title, { fontFamily: 'monospace', fontSize: '28px', color: '#ffdd55' }).setOrigin(0.5);
     this.add.text(x, y + 115, sub, { fontFamily: 'monospace', fontSize: '16px', color: '#ccccdd', align: 'center' }).setOrigin(0.5);

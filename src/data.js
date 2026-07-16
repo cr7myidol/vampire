@@ -3,9 +3,10 @@
 // 스프라이트 표시 스케일 = 유니티스케일 × U / ppu
 export const U = 45;
 
+// facesLeft: 스프라이트 시트의 기본 방향 (HeroKnight는 오른쪽, LightBandit은 왼쪽)
 export const CHARACTERS = {
-  knight: { name: 'Knight', hp: 800, atk: 100, def: 0, speed: 25, firstWeapon: 'Whip' },
-  bandit: { name: 'Bandit', hp: 500, atk: 100, def: 0, speed: 30, firstWeapon: 'Axe' },
+  knight: { name: 'Knight', hp: 800, atk: 100, def: 0, speed: 25, firstWeapon: 'Whip', facesLeft: false },
+  bandit: { name: 'Bandit', hp: 500, atk: 100, def: 0, speed: 30, firstWeapon: 'Axe',  facesLeft: true },
 };
 
 // scale = 프리팹 스케일(2/2.5/3/2) × U/100(ppu)
