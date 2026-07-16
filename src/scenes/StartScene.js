@@ -36,10 +36,10 @@ export default class StartScene extends Phaser.Scene {
     this.add.image(W / 2, H / 2, 'background').setDisplaySize(W, H);
     this.add.rectangle(0, 0, W, H, 0x000000, 0.35).setOrigin(0);
 
-    this.add.text(W / 2, 130, 'VAMPIRE SURVIVORS', {
+    this.add.text(W / 2, 130, 'KORION SURVIVAL', {
       fontFamily: 'monospace', fontSize: '64px', color: '#ffdd55', stroke: '#000', strokeThickness: 8,
     }).setOrigin(0.5);
-    this.add.text(W / 2, 195, '- COPY (JS Edition) -', {
+    this.add.text(W / 2, 195, '- Survive 10 minutes -', {
       fontFamily: 'monospace', fontSize: '24px', color: '#ffffff', stroke: '#000', strokeThickness: 4,
     }).setOrigin(0.5);
 
