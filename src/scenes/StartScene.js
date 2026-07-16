@@ -63,7 +63,7 @@ export default class StartScene extends Phaser.Scene {
 
   makeCard(x, y, key, title, sub, animKey, scale) {
     const box = this.add.rectangle(x, y, 280, 300, 0x1b1b2f, 0.92).setStrokeStyle(3, 0x8888aa).setInteractive({ useHandCursor: true });
-    const spr = this.add.sprite(x, y - 40, 'heroknight').setScale(scale);
+    const spr = this.add.sprite(x, y - 40, 'heroknight').setScale(scale).setFlipX(true); // 시트 기본 왼쪽 → 오른쪽 보게
     spr.play(animKey);
     this.add.text(x, y + 70, title, { fontFamily: 'monospace', fontSize: '28px', color: '#ffdd55' }).setOrigin(0.5);
     this.add.text(x, y + 115, sub, { fontFamily: 'monospace', fontSize: '16px', color: '#ccccdd', align: 'center' }).setOrigin(0.5);

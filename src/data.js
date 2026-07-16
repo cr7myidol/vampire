@@ -1,17 +1,19 @@
 // 유니티 원본 ScriptableObject(.asset)에서 추출한 게임 데이터.
-// 좌표계: 1 유니티 유닛 = 72px (원본 카메라 size 5 → 화면높이 10유닛 = 720px)
-export const U = 72;
+// 좌표계: 1 유니티 유닛 = 45px (원본 카메라 ortho size 8 → 화면높이 16유닛 = 720px)
+// 스프라이트 표시 스케일 = 유니티스케일 × U / ppu
+export const U = 45;
 
 export const CHARACTERS = {
   knight: { name: 'Knight', hp: 800, atk: 100, def: 0, speed: 25, firstWeapon: 'Whip' },
   bandit: { name: 'Bandit', hp: 500, atk: 100, def: 0, speed: 30, firstWeapon: 'Axe' },
 };
 
+// scale = 프리팹 스케일(2/2.5/3/2) × U/100(ppu)
 export const ENEMIES = {
-  flyingeye: { hp: 7,  atk: 40,  speed: 20, crystal: 'blue',  scale: 1.44 },
-  goblin:    { hp: 15, atk: 50,  speed: 15, crystal: 'blue',  scale: 1.44 },
-  mushroom:  { hp: 30, atk: 75,  speed: 15, crystal: 'green', scale: 1.44 },
-  skeleton:  { hp: 50, atk: 100, speed: 15, crystal: 'red',   scale: 1.44 },
+  flyingeye: { hp: 7,  atk: 40,  speed: 20, crystal: 'blue',  scale: 0.9 },
+  goblin:    { hp: 15, atk: 50,  speed: 15, crystal: 'blue',  scale: 1.125 },
+  mushroom:  { hp: 30, atk: 75,  speed: 15, crystal: 'green', scale: 1.35 },
+  skeleton:  { hp: 50, atk: 100, speed: 15, crystal: 'red',   scale: 0.9 },
 };
 
 export const CRYSTALS = {

@@ -38,12 +38,14 @@ export default class GameScene extends Phaser.Scene {
     // 무한 잔디 배경
     this.ground = this.add.tileSprite(0, 0, this.scale.width, this.scale.height, 'grass')
       .setOrigin(0).setScrollFactor(0).setDepth(-10);
+    this.ground.setTileScale(U / 32);  // Cainos 타일셋 ppu=32
 
     // 플레이어
     this.createPlayerAnims();
     const texKey = this.charKey === 'knight' ? 'heroknight' : 'lightbandit';
     this.player = this.physics.add.sprite(0, 0, texKey);
-    this.player.setScale(this.charKey === 'knight' ? 2.25 : 2.6);
+    // 씬 Player 스케일 0.8 (×Bandit 자식 1.1), ppu 32: 0.8×45/32
+    this.player.setScale(this.charKey === 'knight' ? 1.125 : 1.24);
     this.player.body.setSize(this.charKey === 'knight' ? 22 : 16, this.charKey === 'knight' ? 34 : 30, true);
     this.player.play(this.charKey + '_idle');
     this.player.setDepth(10);
@@ -191,8 +193,9 @@ export default class GameScene extends Phaser.Scene {
 
     if (h !== 0 || v !== 0) {
       p.play(this.charKey + '_run', true);
-      if (h > 0) { p.setFlipX(false); this.lookingLeft = false; }
-      else if (h < 0) { p.setFlipX(true); this.lookingLeft = true; }
+      // 시트 기본 방향이 왼쪽 → 오른쪽 볼 때 flip
+      if (h > 0) { p.setFlipX(true); this.lookingLeft = false; }
+      else if (h < 0) { p.setFlipX(false); this.lookingLeft = true; }
     } else {
       p.play(this.charKey + '_idle', true);
     }
@@ -209,7 +212,7 @@ export default class GameScene extends Phaser.Scene {
       e.knockX *= Math.pow(0.001, delta / 250);
       e.knockY *= Math.pow(0.001, delta / 250);
       e.setVelocity(e.dirX * e.speed + e.knockX, e.dirY * e.speed + e.knockY);
-      e.setFlipX(dx < 0);
+      e.setFlipX(dx > 0);  // 몬스터 시트도 기본 왼쪽
     });
   }
 
@@ -218,7 +221,7 @@ export default class GameScene extends Phaser.Scene {
     let touched = false;
     this.enemies.children.iterate(e => {
       if (!e || !e.active || e.dying) return;
-      const overlap = Math.abs(e.x - this.player.x) < 58 && Math.abs(e.y - this.player.y) < 72;
+      const overlap = Math.abs(e.x - this.player.x) < 0.8 * U && Math.abs(e.y - this.player.y) < 1.0 * U;
       if (overlap) {
         touched = true;
         const dmg = Math.max(0, Math.round(e.atk - e.atk * this.stats.def / 100));
@@ -246,8 +249,8 @@ export default class GameScene extends Phaser.Scene {
     const g = this.hpBar;
     g.clear();
     if (this.playerDead) return;
-    const w = 60, h = 7;
-    const x = this.player.x - w / 2, y = this.player.y + 48;
+    const w = 46, h = 6;
+    const x = this.player.x - w / 2, y = this.player.y + 0.75 * U;
     g.fillStyle(0x222222, 0.8).fillRect(x, y, w, h);
     g.fillStyle(0xdd3333, 1).fillRect(x + 1, y + 1, (w - 2) * this.stats.hp / this.stats.maxHp, h - 2);
   }
@@ -260,7 +263,7 @@ export default class GameScene extends Phaser.Scene {
   hitEnemy(e, dmg) {
     if (!e.active || e.dying) return;
     e.hp -= dmg;
-    this.showDamage(e.x, e.y - 36, dmg);
+    this.showDamage(e.x, e.y - 26, dmg);
     // 흰색 플래시 + 넉백 (원본: GUI/Text 셰이더 0.2s, impulse -2)
     e.setTintFill(0xffffff);
     this.time.delayedCall(200, () => { if (e.active && !e.dying) e.clearTint(); });
@@ -289,7 +292,7 @@ export default class GameScene extends Phaser.Scene {
     c.exp = d.exp;
     c.magnet = false;
     c.homingSpeed = 7 * U;
-    c.setScale(0.18).setDepth(3);
+    c.setScale(0.1125).setDepth(3);  // 프리팹 0.25 × U/100
   }
 
   updateCrystals(delta) {
@@ -310,7 +313,7 @@ export default class GameScene extends Phaser.Scene {
       } else if (c.homing) {
         c.homingSpeed += delta * 6;
         c.setVelocity(dx / (dist || 1) * c.homingSpeed, dy / (dist || 1) * c.homingSpeed);
-        if (dist < 40) this.collectCrystal(c);
+        if (dist < 0.6 * U) this.collectCrystal(c);
       }
     });
   }
@@ -454,11 +457,11 @@ export default class GameScene extends Phaser.Scene {
       const x = this.player.x + (left ? -2.3 : 2.3) * U;
       const y = this.player.y - 0.78 * U + (opposite ? 1 * U : 0);
       const fx = this.add.image(x, y, 'fx_whip').setDepth(12)
-        .setScale(2.016 * s, 1.224 * s * (opposite ? -1 : 1))
+        .setScale(1.26 * s, 0.765 * s * (opposite ? -1 : 1))   // baseScale(2.8,1.7) × U/100
         .setFlipX(left);
       this.time.delayedCall(w.life * 1000, () => fx.destroy());
       // 한 번의 휘두름당 적 1회 타격 (관통)
-      const hw = 200 * 2.016 * s / 2, hh = 100 * 1.224 * s / 2;
+      const hw = 200 * 1.26 * s / 2, hh = 100 * 0.765 * s / 2;
       for (const e of this.aliveEnemies()) {
         if (Math.abs(e.x - x) < hw + 20 && Math.abs(e.y - y) < hh + 20)
           this.hitEnemy(e, this.randomDamage(this.weaponAtk(w)));
@@ -478,7 +481,7 @@ export default class GameScene extends Phaser.Scene {
       this.time.delayedCall(t.at, () => {
         if (this.playerDead) return;
         const axe = this.physics.add.image(this.player.x, this.player.y - 0.45 * U, 'icon_axe')
-          .setScale(1.1 * w.scale / 100).setDepth(12);
+          .setScale(0.675 * w.scale / 100).setDepth(12);
         axe.setVelocity(t.dir * 3 * U, -10 * U);
         axe.body.setGravityY(9.81 * U);
         axe.hitCount = 0;
@@ -488,7 +491,7 @@ export default class GameScene extends Phaser.Scene {
           if (!axe.active) { timer.remove(); return; }
           for (const e of this.aliveEnemies()) {
             if (axe.hitSet.has(e)) continue;
-            if (Math.abs(e.x - axe.x) < 50 && Math.abs(e.y - axe.y) < 55) {
+            if (Math.abs(e.x - axe.x) < 34 && Math.abs(e.y - axe.y) < 38) {
               axe.hitSet.add(e);
               this.hitEnemy(e, this.randomDamage(this.weaponAtk(w)));
               if (++axe.hitCount >= 2) { axe.destroy(); timer.remove(); return; }
@@ -508,7 +511,7 @@ export default class GameScene extends Phaser.Scene {
     if (w.level >= 7) starts.push(270);
     for (const a0 of starts) {
       const b = this.add.image(this.player.x, this.player.y, 'icon_bible')
-        .setScale(1.22 * w.scale / 100).setDepth(12);
+        .setScale(0.765 * w.scale / 100).setDepth(12);
       b.angle0 = 180 + a0;                 // basePosition (-3, 0.5) ≈ 180°
       b.born = this.time.now;
       b.hitTimes = new Map();
@@ -521,7 +524,7 @@ export default class GameScene extends Phaser.Scene {
         for (const e of this.aliveEnemies()) {
           const last = b.hitTimes.get(e) || 0;
           if (this.time.now - last < 400) continue;
-          if (Math.abs(e.x - b.x) < 55 && Math.abs(e.y - b.y) < 55) {
+          if (Math.abs(e.x - b.x) < 38 && Math.abs(e.y - b.y) < 38) {
             b.hitTimes.set(e, this.time.now);
             this.hitEnemy(e, this.randomDamage(this.weaponAtk(w)));
           }
@@ -544,10 +547,10 @@ export default class GameScene extends Phaser.Scene {
         if (!target || this.playerDead) return;
         const x = target.x, y = target.y;
         const bolt = this.add.image(x, y, 'fx_lightning').setOrigin(0.5, 1)
-          .setScale(1.22 * w.scale / 100).setDepth(15).setAlpha(0.95);
+          .setScale(0.765 * w.scale / 100).setDepth(15).setAlpha(0.95);
         this.time.delayedCall(w.life * 1000, () => bolt.destroy());
         for (const e of this.aliveEnemies()) {
-          if (Math.abs(e.x - x) < 80 && Math.abs(e.y - y) < 80)
+          if (Math.abs(e.x - x) < 54 && Math.abs(e.y - y) < 54)
             this.hitEnemy(e, this.randomDamage(this.weaponAtk(w)));
         }
       });
@@ -565,7 +568,7 @@ export default class GameScene extends Phaser.Scene {
       this.time.delayedCall(i * 100, () => {
         const target = this.nearestEnemy();
         if (!target || this.playerDead) return;
-        this.fireProjectile(w, target, 'fx_magicwand', 6 * U, 1.1 * w.scale / 100, 0);
+        this.fireProjectile(w, target, 'fx_magicwand', 6 * U, 0.675 * w.scale / 100);
       });
     }
   }
@@ -582,7 +585,7 @@ export default class GameScene extends Phaser.Scene {
       const ang = base + Phaser.Math.DegToRad(i % 2 === 0 ? spread : -spread);
       this.time.delayedCall(i * 70, () => {
         if (this.playerDead) return;
-        this.fireProjectileAngle(w, ang, 'icon_pigeon', 4 * U, 1.1 * w.scale / 100);
+        this.fireProjectileAngle(w, ang, 'icon_pigeon', 4 * U, 0.675 * w.scale / 100);
       });
     }
   }
@@ -599,7 +602,7 @@ export default class GameScene extends Phaser.Scene {
     const timer = this.time.addEvent({ delay: 30, loop: true, callback: () => {
       if (!proj.active) { timer.remove(); return; }
       for (const e of this.aliveEnemies()) {
-        if (Math.abs(e.x - proj.x) < 45 && Math.abs(e.y - proj.y) < 50) {
+        if (Math.abs(e.x - proj.x) < 30 && Math.abs(e.y - proj.y) < 34) {
           this.hitEnemy(e, this.randomDamage(this.weaponAtk(w)));
           proj.destroy(); timer.remove();
           return;
